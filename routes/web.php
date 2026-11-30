@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\BookController;
 use App\Http\Controllers\FavoriteController;
+use App\Http\Controllers\RankingController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\ReviewLikeController;
 use Illuminate\Support\Facades\Route;
@@ -42,10 +43,9 @@ Route::middleware('auth')->group(function () {
 // 書籍詳細
 Route::get('/books/{book}', [BookController::class, 'show'])->name('books.show');
 
-// ランキング（仮登録）
-Route::get('/ranking', function () {
-    return 'ランキング画面';
-})->name('ranking.index');
+// ランキング
+Route::get('/ranking', [RankingController::class, 'index'])
+    ->name('ranking.index');
 
 // ジャンル一覧（仮登録）
 Route::get('/genres', function () {
