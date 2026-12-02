@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\BookController;
 use App\Http\Controllers\FavoriteController;
+use App\Http\Controllers\GenreController;
 use App\Http\Controllers\RankingController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\ReviewLikeController;
@@ -38,6 +39,35 @@ Route::middleware('auth')->group(function () {
     // レビューのいいね登録・解除
     Route::post('/reviews/{review}/like', [ReviewLikeController::class, 'toggle'])
         ->name('reviews.like');
+
+    // ジャンル一覧
+    Route::get('/genres', [GenreController::class, 'index'])
+        ->name('genres.index');
+
+    // ジャンル登録画面
+    Route::get('/genres/create', [GenreController::class, 'create'])
+        ->name('genres.create');
+
+    // ジャンル詳細
+    Route::get('/genres/{genre}', [GenreController::class, 'show'])
+        ->name('genres.show');
+
+    // ジャンル登録処理
+    Route::post('/genres', [GenreController::class, 'store'])
+        ->name('genres.store');
+
+    // ジャンル編集画面
+    Route::get('/genres/{genre}/edit', [GenreController::class, 'edit'])
+        ->name('genres.edit');
+
+    // ジャンル更新処理
+    Route::put('/genres/{genre}', [GenreController::class, 'update'])
+        ->name('genres.update');
+
+    // ジャンル削除処理
+    Route::delete('/genres/{genre}', [GenreController::class, 'destroy'])
+        ->name('genres.destroy');
+
 });
 
 // 書籍詳細
@@ -46,11 +76,6 @@ Route::get('/books/{book}', [BookController::class, 'show'])->name('books.show')
 // ランキング
 Route::get('/ranking', [RankingController::class, 'index'])
     ->name('ranking.index');
-
-// ジャンル一覧（仮登録）
-Route::get('/genres', function () {
-    return 'ジャンル一覧画面';
-})->middleware('auth')->name('genres.index');
 
 Route::post('/books/{book}/reviews', [ReviewController::class, 'store'])
     ->middleware('auth')
