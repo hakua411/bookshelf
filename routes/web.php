@@ -13,18 +13,35 @@ Route::get('/', [BookController::class, 'index'])->name('books.index');
 
 // 認証が必要なルート
 Route::middleware('auth')->group(function () {
+
+    // 書籍登録画面
     Route::get('/books/create', [BookController::class, 'create'])->name('books.create');
+
+    // 書籍登録処理
     Route::post('/books', [BookController::class, 'store'])->name('books.store');
+
+    // 書籍編集画面
     Route::get('/books/{book}/edit', [BookController::class, 'edit'])->name('books.edit');
+
+    // 書籍更新処理
     Route::put('/books/{book}', [BookController::class, 'update'])->name('books.update');
+
+    // 書籍削除処理
     Route::delete('/books/{book}', [BookController::class, 'destroy'])->name('books.destroy');
 
+    // レビュー投稿処理
+    Route::post('/books/{book}/reviews', [ReviewController::class, 'store'])
+        ->name('reviews.store');
+
+    // レビュー編集画面
     Route::get('/reviews/{review}/edit', [ReviewController::class, 'edit'])
         ->name('reviews.edit');
 
+    // レビュー更新処理
     Route::put('/reviews/{review}', [ReviewController::class, 'update'])
         ->name('reviews.update');
 
+    // レビュー削除処理
     Route::delete('/reviews/{review}', [ReviewController::class, 'destroy'])
         ->name('reviews.destroy');
 
@@ -76,7 +93,3 @@ Route::get('/books/{book}', [BookController::class, 'show'])->name('books.show')
 // ランキング
 Route::get('/ranking', [RankingController::class, 'index'])
     ->name('ranking.index');
-
-Route::post('/books/{book}/reviews', [ReviewController::class, 'store'])
-    ->middleware('auth')
-    ->name('reviews.store');

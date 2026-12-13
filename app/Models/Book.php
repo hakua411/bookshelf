@@ -50,7 +50,7 @@ class Book extends Model
     /**
      * 書籍をお気に入り登録したユーザー
      */
-    public function favoritedUsers(): BelongsToMany
+    public function favoritedByUsers(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'favorites');
     }
