@@ -7,6 +7,7 @@ use App\Models\Genre;
 use App\Models\Review;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 class BookApiTest extends TestCase
@@ -234,8 +235,9 @@ class BookApiTest extends TestCase
             'name' => '小説',
         ]);
 
+        Sanctum::actingAs($user);
+
         $response = $this->postJson('/api/v1/books', [
-            'user_id' => $user->id,
             'title' => '新規登録書籍',
             'author' => 'テスト著者',
             'isbn' => '1234567890123',
@@ -263,6 +265,8 @@ class BookApiTest extends TestCase
     public function test_書籍登録_ap_iでタイトルが未入力の場合はバリデーションエラーになる(): void
     {
         $user = User::factory()->create();
+
+        Sanctum::actingAs($user);
 
         $genre = Genre::create([
             'name' => '小説',
@@ -293,6 +297,8 @@ class BookApiTest extends TestCase
     {
         $user = User::factory()->create();
 
+        Sanctum::actingAs($user);
+
         $genre = Genre::create([
             'name' => '小説',
         ]);
@@ -322,6 +328,8 @@ class BookApiTest extends TestCase
     {
         $user = User::factory()->create();
 
+        Sanctum::actingAs($user);
+
         $response = $this->postJson('/api/v1/books', [
             'user_id' => $user->id,
             'title' => 'テスト書籍',
@@ -346,6 +354,8 @@ class BookApiTest extends TestCase
     public function test_書籍登録_ap_iで存在しないジャンル_i_dを指定するとバリデーションエラーになる(): void
     {
         $user = User::factory()->create();
+
+        Sanctum::actingAs($user);
 
         $response = $this->postJson('/api/v1/books', [
             'user_id' => $user->id,
@@ -372,6 +382,8 @@ class BookApiTest extends TestCase
     public function test_書籍登録_ap_iで重複した_isb_nを指定するとバリデーションエラーになる(): void
     {
         $user = User::factory()->create();
+
+        Sanctum::actingAs($user);
 
         $genre = Genre::create([
             'name' => '小説',
@@ -406,6 +418,13 @@ class BookApiTest extends TestCase
         );
     }
 
+    public function test_未認証で書籍登録_apiを実行すると401エラーになる(): void
+    {
+        $response = $this->postJson('/api/v1/books', []);
+
+        $response->assertStatus(401);
+    }
+
     public function test_書籍更新_ap_iで書籍を更新できる(): void
     {
         $user = User::factory()->create();
@@ -428,8 +447,9 @@ class BookApiTest extends TestCase
 
         $book->genres()->attach($genre1->id);
 
+        Sanctum::actingAs($user);
+
         $response = $this->putJson('/api/v1/books/'.$book->id, [
-            'user_id' => $user->id,
             'title' => '更新後の書籍',
             'author' => '更新後の著者',
             'isbn' => '1234567890124',
@@ -464,6 +484,8 @@ class BookApiTest extends TestCase
     {
         $user = User::factory()->create();
 
+        Sanctum::actingAs($user);
+
         $genre = Genre::create([
             'name' => '小説',
         ]);
@@ -484,6 +506,23 @@ class BookApiTest extends TestCase
         ]);
     }
 
+    public function test_未認証で書籍更新_apiを実行すると401エラーになる(): void
+    {
+        $user = User::factory()->create();
+
+        $book = Book::create([
+            'user_id' => $user->id,
+            'title' => 'テスト書籍',
+            'author' => 'テスト著者',
+            'isbn' => '1234567890123',
+            'published_date' => '2026-01-01',
+        ]);
+
+        $response = $this->putJson('/api/v1/books/'.$book->id, []);
+
+        $response->assertStatus(401);
+    }
+
     public function test_書籍削除_ap_iで書籍を削除できる(): void
     {
         $user = User::factory()->create();
@@ -496,6 +535,8 @@ class BookApiTest extends TestCase
             'published_date' => '2026-01-01',
         ]);
 
+        Sanctum::actingAs($user);
+
         $response = $this->deleteJson('/api/v1/books/'.$book->id);
 
         $response->assertStatus(204);
@@ -507,12 +548,37 @@ class BookApiTest extends TestCase
 
     public function test_存在しない書籍_i_dを指定して削除すると404エラーになる(): void
     {
+        $user = User::factory()->create();
+
+        Sanctum::actingAs($user);
+
         $response = $this->deleteJson('/api/v1/books/99999');
 
         $response->assertStatus(404);
 
         $response->assertJson([
             'error' => '書籍が見つかりませんでした。',
+        ]);
+    }
+
+    public function test_未認証で書籍削除_apiを実行すると401エラーになる(): void
+    {
+        $user = User::factory()->create();
+
+        $book = Book::create([
+            'user_id' => $user->id,
+            'title' => 'テスト書籍',
+            'author' => 'テスト著者',
+            'isbn' => '1234567890123',
+            'published_date' => '2026-01-01',
+        ]);
+
+        $response = $this->deleteJson('/api/v1/books/'.$book->id);
+
+        $response->assertStatus(401);
+
+        $this->assertDatabaseHas('books', [
+            'id' => $book->id,
         ]);
     }
 }
