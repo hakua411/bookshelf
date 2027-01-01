@@ -52,6 +52,9 @@ class BookController extends Controller
         // ジャンルIDを取り出す
         $genres = $validated['genres'];
 
+        // 認証済みユーザーのIDを登録者IDに設定
+        $validated['user_id'] = $request->user()->id;
+
         // 書籍情報を登録
         unset($validated['genres']);
         $book = Book::create($validated);
@@ -93,6 +96,8 @@ class BookController extends Controller
      */
     public function update(UpdateBookRequest $request, Book $book)
     {
+        $this->authorize('update', $book);
+
         $validated = $request->validated();
 
         // ジャンルIDを取り出す
@@ -121,6 +126,8 @@ class BookController extends Controller
      */
     public function destroy(Book $book)
     {
+        $this->authorize('delete', $book);
+
         $book->delete();
 
         return response()->noContent();
