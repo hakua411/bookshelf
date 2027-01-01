@@ -48,6 +48,16 @@ class Book extends Model
     }
 
     /**
+     * 書籍を対象とした読書計画
+     *
+     * @return HasMany<ReadingPlan, Book>
+     */
+    public function readingPlans(): HasMany
+    {
+        return $this->hasMany(ReadingPlan::class);
+    }
+
+    /**
      * 書籍をお気に入り登録したユーザー
      */
     public function favoritedByUsers(): BelongsToMany
@@ -55,8 +65,15 @@ class Book extends Model
         return $this->belongsToMany(User::class, 'favorites');
     }
 
-    public function getPublishedDateAttribute($value): string
+    /**
+     * 出版日をY-m-d形式で取得する。
+     *
+     * @param  string|null  $value
+     */
+    public function getPublishedDateAttribute($value): ?string
     {
-        return Carbon::parse($value)->format('Y-m-d');
+        return $value === null
+            ? null
+            : Carbon::parse($value)->format('Y-m-d');
     }
 }

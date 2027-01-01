@@ -62,6 +62,16 @@ class User extends Authenticatable
     }
 
     /**
+     * ユーザーが作成した読書計画
+     *
+     * @return HasMany<ReadingPlan, User>
+     */
+    public function readingPlans(): HasMany
+    {
+        return $this->hasMany(ReadingPlan::class);
+    }
+
+    /**
      * ユーザーがお気に入り登録した書籍
      */
     public function favoriteBooks(): BelongsToMany

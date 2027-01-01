@@ -12,7 +12,7 @@ class BookSeeder extends Seeder
     public function run(): void
     {
         // 登録者を取得
-        $user = User::first();
+        $users = User::all();
 
         // 書籍データ
         $books = [
@@ -125,7 +125,7 @@ class BookSeeder extends Seeder
             $book = Book::firstOrCreate(
                 ['isbn' => $bookData['isbn']],
                 [
-                    'user_id' => $user->id,
+                    'user_id' => $users->random()->id,
                     'title' => $bookData['title'],
                     'author' => $bookData['author'],
                     'published_date' => $bookData['published_date'],
